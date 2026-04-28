@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Launch Enablement Process — TomTom</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #fafaf8;
+    --accent: #e84c1e;
+    --muted: #888880;
+    --border: #e0ded8;
+    --surface: #f3f2ef;
+    --tier1: #e84c1e;
+    --tier2: #c47a1a;
+    --tier3: #3a7d5c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--white);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 3rem;
+    background: rgba(250,250,248,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--black); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 6rem 3rem 4rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    color: var(--black);
+    max-width: 900px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.35s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+
+  .hero-meta {
+    margin-top: 3rem;
+    display: flex;
+    gap: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.65s forwards;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .meta-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--black);
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    bottom: -2rem;
+    right: -1rem;
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(10rem, 22vw, 20rem);
+    color: var(--border);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.04em;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 5rem 3rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    max-width: 640px;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-body {
+    font-size: 16px;
+    color: #444;
+    max-width: 580px;
+    line-height: 1.8;
+  }
+
+  /* WHY IT MATTERS */
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    margin-top: 3rem;
+    border: 1px solid var(--border);
+  }
+
+  .why-card {
+    background: var(--white);
+    padding: 2rem;
+  }
+
+  .why-card-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 0.75rem;
+  }
+
+  .why-card-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  .why-card-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* WHAT WE BUILT */
+  .built-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 3rem;
+    align-items: start;
+  }
+
+  .built-item {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .built-item-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .built-item-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+  }
+
+  .built-item-body {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.65;
+  }
+
+  /* TIERS */
+  .tiers-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .tier-card {
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .tier-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .tier-card.t1::before { background: var(--tier1); }
+  .tier-card.t2::before { background: var(--tier2); }
+  .tier-card.t3::before { background: var(--tier3); }
+
+  .tier-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .t1 .tier-badge { background: #fdf0ec; color: var(--tier1); }
+  .t2 .tier-badge { background: #fdf4e7; color: var(--tier2); }
+  .t3 .tier-badge { background: #edf6f1; color: var(--tier3); }
+
+  .tier-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .tier-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 1rem;
+  }
+
+  .tier-example {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .tier-example span {
+    font-weight: 500;
+    color: var(--black);
+  }
+
+  /* AUTOMATION */
+  .automation-section {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  .automation-section .section-label { color: var(--accent); }
+  .automation-section .section-title { color: var(--white); }
+  .automation-section .section-body { color: #aaa; }
+
+  .steps-row {
+    display: flex;
+    gap: 0;
+    margin-top: 3rem;
+    border: 1px solid #222;
+  }
+
+  .step {
+    flex: 1;
+    padding: 1.75rem;
+    border-right: 1px solid #222;
+    position: relative;
+  }
+
+  .step:last-child { border-right: none; }
+
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 0.75rem;
+  }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+
+  .step-body {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.6;
+  }
+
+  .step.active .step-title { color: var(--accent); }
+  .step.active .step-num { color: var(--accent); }
+  .step.active { background: #111; }
+
+  .step.active::after {
+    content: 'NOW';
+    position: absolute;
+    top: 1rem; right: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 2px 6px;
+  }
+
+  /* ASKS */
+  .asks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .ask-card {
+    padding: 2.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .ask-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 4rem;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .ask-title {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+
+  .ask-body {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.7;
+  }
+
+  /* DOCS */
+  .docs-list {
+    margin-top: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--border);
+  }
+
+  .doc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--black);
+    transition: background 0.15s;
+    gap: 1rem;
+  }
+
+  .doc-row:last-child { border-bottom: none; }
+  .doc-row:hover { background: var(--surface); }
+
+  .doc-row-left { flex: 1; }
+
+  .doc-row-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .doc-row-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .doc-row-arrow {
+    font-size: 16px;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: transform 0.2s, color 0.2s;
+  }
+
+  .doc-row:hover .doc-row-arrow {
+    transform: translate(3px, -3px);
+    color: var(--accent);
+  }
+
+  .doc-note {
+    margin-top: 0.25rem;
+    display: inline-block;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .footer-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--border);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 5rem 1.5rem 3rem; }
+    section { padding: 3rem 1.5rem; }
+    .why-grid { grid-template-columns: 1fr; }
+    .built-layout { grid-template-columns: 1fr; gap: 0; }
+    .tiers-row { grid-template-columns: 1fr; }
+    .steps-row { flex-direction: column; }
+    .step { border-right: none; border-bottom: 1px solid #222; }
+    .step:last-child { border-bottom: none; }
+    .asks-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">TomTom · Product Ops & Enablement</div>
+  <ul class="nav-links">
+    <li><a href="#why">Why it matters</a></li>
+    <li><a href="#what">What we built</a></li>
+    <li><a href="#automation">Automation</a></li>
+    <li><a href="#asks">What we need</a></li>
+    <li><a href="#docs">Documentation</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg-text">Launch</div>
+  <div class="hero-eyebrow">Product Operations & Enablement · April 2026</div>
+  <h1 class="hero-title">Sales-ready at <em>every</em> launch.</h1>
+  <p class="hero-sub">We built and documented the launch enablement process — the system that ensures Sales walks into every customer conversation prepared. And we are automating it end to end.</p>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label">Built by</span>
+      <span class="meta-value">Product Ops & Enablement · Market Segment Team</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">In collaboration with</span>
+      <span class="meta-value">Filip Klippel</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Status</span>
+      <span class="meta-value">Operational — pending your approval</span>
+    </div>
+  </div>
+</div>
+
+<!-- WHY IT MATTERS -->
+<section id="why">
+  <div class="section-label">Why it matters</div>
+  <h2 class="section-title reveal">Without this, every launch is a gamble.</h2>
+  <p class="section-body reveal">Right now, a market-defining product like Orbis Maps competes for the same resources as a minor navigation update. Sales walks into OEM conversations without a pitch deck. Launches miss CES or IAA because no one governed the timing. This process is the fix.</p>
+
+  <div class="why-grid reveal">
+    <div class="why-card">
+      <div class="why-card-num">01</div>
+      <div class="why-card-title">Unprepared Sales</div>
+      <div class="why-card-body">Without structured collateral and training, Sales cannot pitch confidently. First customer conversations are wasted — and first impressions with OEMs are hard to recover.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-num">02</div>
+      <div class="why-card-title">Misallocated resources</div>
+      <div class="why-card-body">Every launch competes equally regardless of strategic importance. Minor updates consume bandwidth that should go to market-defining products.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-num">03</div>
+      <div class="why-card-title">Missed windows</div>
+      <div class="why-card-body">Without a governed calendar, products miss the high-attention moments — CES, IAA, Beijing Auto — that actually move the needle with OEM audiences.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-num">04</div>
+      <div class="why-card-title">No ownership</div>
+      <div class="why-card-body">No one currently has the final word on launch tier. That call stays inconsistent, and the wrong products get the wrong treatment.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT WE BUILT -->
+<section id="what">
+  <div class="section-label">What we built</div>
+  <h2 class="section-title reveal">Structured, gated, operational.</h2>
+  <p class="section-body reveal">Everything is governed through PGT and lives in Highspot as the single source of truth for Sales. A product not in PGT cannot enter the pipeline — no exceptions.</p>
+
+  <div class="built-layout reveal">
+    <div>
+      <div class="built-item">
+        <div class="built-item-label">Collateral inventory</div>
+        <div class="built-item-title">Everything Sales needs, defined</div>
+        <div class="built-item-body">Product description, sales enablement deck, demo, deep dive deck, product sheet — mapped to product stage, owned, and tracked.</div>
+      </div>
+      <div class="built-item">
+        <div class="built-item-label">Hard gate</div>
+        <div class="built-item-title">No collateral, no launch</div>
+        <div class="built-item-body">Collateral must be complete 7–10 working days before any Sales training or activation. If it is not ready, the launch stops.</div>
+      </div>
+    </div>
+    <div>
+      <div class="built-item">
+        <div class="built-item-label">Training & comms</div>
+        <div class="built-item-title">Tied to tier and readiness</div>
+        <div class="built-item-body">eLearning modules, live sessions, AMAs — all tied to launch tier. Sessions are gated on collateral completeness.</div>
+      </div>
+      <div class="built-item">
+        <div class="built-item-label">Launch calendar governance</div>
+        <div class="built-item-title">Tied to events that matter</div>
+        <div class="built-item-body">Launches are anchored to CES, IAA, Beijing and Shanghai Autoshows — the moments OEMs pay attention.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIERS -->
+<section id="tiers" style="background: var(--surface);">
+  <div class="section-label">The tier system</div>
+  <h2 class="section-title reveal">Effort matched to strategic impact.</h2>
+  <p class="section-body reveal">Every product is assigned a launch tier. The tier determines the level of resources, marketing effort, and activation scope. PMs propose — but the tier needs a named owner to be final.</p>
+
+  <div class="tiers-row reveal">
+    <div class="tier-card t1">
+      <div class="tier-badge">Tier 1</div>
+      <div class="tier-name">Market Disruptor</div>
+      <div class="tier-desc">Bold, breakthrough innovation. Full campaign, maximum visibility, all channels activated. Demands marketing firepower.</div>
+      <div class="tier-example">e.g. <span>Orbis Maps</span></div>
+    </div>
+    <div class="tier-card t2">
+      <div class="tier-badge">Tier 2</div>
+      <div class="tier-name">New Addition</div>
+      <div class="tier-desc">Significant new product. Structured campaign, targeted activation. Expands use cases and attracts new customers.</div>
+      <div class="tier-example">e.g. <span>ADAS SDK, Orbis APIs</span></div>
+    </div>
+    <div class="tier-card t3">
+      <div class="tier-badge">Tier 3</div>
+      <div class="tier-name">Enhancer</div>
+      <div class="tier-desc">Incremental improvement or update. Lightweight comms. Strengthens retention and competitiveness.</div>
+      <div class="tier-example">e.g. <span>Road Check Live</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTOMATION -->
+<section id="automation" class="automation-section">
+  <div class="section-label">Where it is heading</div>
+  <h2 class="section-title reveal">From documentation to automation.</h2>
+  <p class="section-body reveal">We did not just write a process. We built a roadmap to remove manual work entirely. The next step expands this to the Market Segment Team — the same logic across the full launch chain.</p>
+
+  <div class="steps-row reveal">
+    <div class="step">
+      <div class="step-num">Step 01</div>
+      <div class="step-title">Standardised structure</div>
+      <div class="step-body">Collateral types, ownership, and requirements defined and inventoried.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">Step 02</div>
+      <div class="step-title">Templates</div>
+      <div class="step-body">Approved templates for every collateral type, tied to brand guidelines.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">Step 03</div>
+      <div class="step-title">AI-assisted workflows</div>
+      <div class="step-body">AI drafts collateral from PGT data. PM reviews and refines.</div>
+    </div>
+    <div class="step active">
+      <div class="step-num">Step 04</div>
+      <div class="step-title">Claude-based builder</div>
+      <div class="step-body">PMs inject product data. Full collateral package generated automatically. No manual work. No bottlenecks.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">Step 05</div>
+      <div class="step-title">Market Segment expansion</div>
+      <div class="step-body">Same automation logic extended to MST — consistent output across the full launch chain.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT WE NEED -->
+<section id="asks">
+  <div class="section-label">What we need from you</div>
+  <h2 class="section-title reveal">Two decisions.</h2>
+
+  <div class="asks-grid reveal">
+    <div class="ask-card">
+      <div class="ask-num">01</div>
+      <div class="ask-title">Your approval</div>
+      <div class="ask-body">Make this the official standard for all product launches. Without it, the process has no authority and teams can opt out.</div>
+    </div>
+    <div class="ask-card">
+      <div class="ask-num">02</div>
+      <div class="ask-title">Own tier assignment</div>
+      <div class="ask-body">Someone needs the final call on whether a launch is Tier 1, 2, or 3 — and what resources follow. PMs can propose, but without a named owner the call stays inconsistent. Given your scope across Product and Marketing, you are the right person.</div>
+    </div>
+  </div>
+</section>
+
+<!-- DOCS -->
+<section id="docs" style="background: var(--surface);">
+  <div class="section-label">Documentation</div>
+  <h2 class="section-title reveal">Everything is in Confluence.</h2>
+  <p class="section-body reveal">Note: if you go through the documentation, you will notice that the external activation side — the CMO part — does not yet have an equivalent process. We have had initial conversations with Vincent D. and Anna B. and they are looking into it.</p>
+
+  <div class="docs-list reveal">
+    <a class="doc-row" href="https://tomtom.atlassian.net/wiki/spaces/ProductOps/pages/1137380144/Collateral+Inventory+Creation+Guidelines" target="_blank">
+      <div class="doc-row-left">
+        <div class="doc-row-title">Collateral Inventory & Creation Guidelines</div>
+        <div class="doc-row-desc">What collateral exists, who owns it, AI-assisted creation workflows</div>
+      </div>
+      <div class="doc-row-arrow">↗</div>
+    </a>
+    <a class="doc-row" href="https://tomtominternational.sharepoint.com/:p:/r/sites/CROPMM/_layouts/15/Doc.aspx?sourcedoc=%7BAA38E389-C2A5-4963-A293-D11003E12AF4%7D&file=2026.03.18%20Product%20Launch%20Process%20Review.pptx&action=edit&mobileredirect=true" target="_blank">
+      <div class="doc-row-left">
+        <div class="doc-row-title">Executive Presentation</div>
+        <div class="doc-row-desc">Launch process overview deck · March 2026</div>
+      </div>
+      <div class="doc-row-arrow">↗</div>
+    </a>
+    <a class="doc-row" href="https://tomtom.atlassian.net/wiki/spaces/ProductOps/pages/680365481/Launch+phase" target="_blank">
+      <div class="doc-row-left">
+        <div class="doc-row-title">Launch Phase — step by step</div>
+        <div class="doc-row-desc">Full process with RACI, timelines, governance, and phase details</div>
+      </div>
+      <div class="doc-row-arrow">↗</div>
+    </a>
+    <a class="doc-row" href="https://tomtom.atlassian.net/wiki/spaces/ProductOps/pages/1102153403/Preparations+Collateral+by+Tier" target="_blank">
+      <div class="doc-row-left">
+        <div class="doc-row-title">Preparations & Collateral by Tier</div>
+        <div class="doc-row-desc">What needs to be ready per tier before launch
+          <span class="doc-note">↳ External activation (CMO side) not yet defined here</span>
+        </div>
+      </div>
+      <div class="doc-row-arrow">↗</div>
+    </a>
+    <a class="doc-row" href="https://tomtom.atlassian.net/wiki/spaces/ProductOps/pages/1137149296/Training+Comms+Enablement+Support+by+Tier" target="_blank">
+      <div class="doc-row-left">
+        <div class="doc-row-title">Training & Comms Enablement Support by Tier</div>
+        <div class="doc-row-desc">eLearning, live sessions, AMAs — process and responsibilities</div>
+      </div>
+      <div class="doc-row-arrow">↗</div>
+    </a>
+    <a class="doc-row" href="https://tomtom.atlassian.net/wiki/spaces/ProductOps/pages/1589183293/Product+Launch+Events" target="_blank">
+      <div class="doc-row-left">
+        <div class="doc-row-title">Product Launch Events</div>
+        <div class="doc-row-desc">Key automotive events and launch calendar governance</div>
+      </div>
+      <div class="doc-row-arrow">↗</div>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-note">Product Operations & Enablement · TomTom · April 2026</div>
+  <div class="footer-brand">Confidential</div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(el => {
+    if (el.isIntersecting) {
+      el.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
